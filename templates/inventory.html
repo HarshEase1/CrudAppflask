@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-3">Inventory Management</h2>
+
+{% if low_stock_items %}
+<div class="alert alert-warning">
+    <strong>Low Stock Alert:</strong>
+    {% for product in low_stock_items %}
+        {{ product.name }}{% if not loop.last %}, {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <strong>Stock Movement</strong>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Product</label>
+                <select name="product_id" class="form-select" required>
+                    <option value="">Select Product</option>
+                    {% for product in products %}
+                    <option value="{{ product.id }}">
+                        {{ product.name }} - {{ product.sku }} - Stock: {{ product.stock_quantity }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Transaction Type</label>
+                <select name="transaction_type" class="form-select" required>
+                    <option value="IN">Stock In</option>
+                    <option value="OUT">Stock Out</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity" min="1" class="form-control" required>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Note</label>
+                <input type="text" name="note" class="form-control" placeholder="Optional note">
+            </div>
+
+            <div class="col-md-12">
+                <button class="btn btn-primary">Update Stock</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <strong>Stock Adjustment History</strong>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
+                    <td>{{ transaction.product.name }}</td>
+                    <td>
+                        {% if transaction.transaction_type == "IN" %}
+                            <span class="badge bg-success">IN</span>
+                        {% elif transaction.transaction_type == "OUT" %}
+                            <span class="badge bg-danger">OUT</span>
+                        {% else %}
+                            <span class="badge bg-primary">{{ transaction.transaction_type }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ transaction.quantity }}</td>
+                    <td>{{ transaction.note or "-" }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No inventory transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

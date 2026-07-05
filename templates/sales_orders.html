@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-3">Sales Orders</h2>
+
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <strong>Create Sales Order</strong>
+    </div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Customer</label>
+                <select name="customer_id" class="form-select" required>
+                    <option value="">Select Customer</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}">
+                        {{ customer.name }} - {{ customer.email }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-5">
+                <label class="form-label">Product</label>
+                <select name="product_id" class="form-select" required>
+                    <option value="">Select Product</option>
+                    {% for product in products %}
+                    <option value="{{ product.id }}">
+                        {{ product.name }} - {{ product.sku }} - ₹{{ product.price }} - Stock: {{ product.stock_quantity }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity" min="1" class="form-control" required>
+            </div>
+
+            <div class="col-md-12">
+                <button class="btn btn-primary">Create Order</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <strong>Sales Order List</strong>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer.name }}</td>
+                    <td>
+                        {% for item in order.items %}
+                            {{ item.product.name }} x {{ item.quantity }}
+                            <br>
+                        {% endfor %}
+                    </td>
+                    <td>₹{{ order.total_amount }}</td>
+                    <td>{{ order.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No sales orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
